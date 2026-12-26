@@ -7,3 +7,9 @@
   --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
 }
+
+:is(button, input, a, [tabindex]):focus-visible {
+  outline: 3px solid #153441;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #fffdf5;
+}
