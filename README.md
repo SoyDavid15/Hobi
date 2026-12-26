@@ -1,56 +1,57 @@
-# Welcome to your Expo app 👋
+# Hobi
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Retos diarios cortos para salir del scroll infinito y volver a tus pasatiempos.**
 
-## Get started
+Hobi es una app móvil en desarrollo que cada día te propone un reto breve —de 5 a 15 minutos— basado en los pasatiempos que elijas: fotografía, dibujo, cocina, deporte, música, lectura, jardinería o manualidades.
 
-1. Install dependencies
+La idea es simple: menos tiempo mirando la pantalla de otros, más tiempo haciendo algo tuyo.
 
-   ```bash
-   npm install
-   ```
+## Cómo funciona
 
-2. Start the app
+1. **Elige tus pasatiempos** al crear tu cuenta.
+2. **Recibe tu reto del día** a la hora que tú definas. Si no te convence, puedes cambiarlo una vez al día.
+3. **Hazlo y sube la evidencia**: una foto tomada en el momento con la cámara de la app. Sin evidencia, el reto no cuenta como completado.
+4. **Cuida tu racha**: cada reto completado suma. Tienes un perdón de racha a la semana, porque la vida pasa.
 
-   ```bash
-   npx expo start
-   ```
+## Estado del proyecto
 
-In the output, you'll find options to open the app in a
+🚧 En desarrollo. La fase actual es de prueba y se centra solo en los retos diarios.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Pantallas diseñadas hasta ahora:
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- Reto del día
+- Elige tus pasatiempos
+- Detalle del reto
+- Tu evidencia
+- Reto completado
+- Tu progreso
+- Tu perfil
 
-## Get a fresh project
+Más adelante, si la fase de prueba funciona, vendrán amigos y grupos para compartir rachas y evidencias. El modo de interrupción del scroll también queda para una versión posterior.
 
-When you're ready, run:
+## Stack
+
+- [Expo](https://expo.dev) y React Native
+- TypeScript
+- Android (primera plataforma)
+
+## Correr el proyecto
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Desde ahí puedes abrir la app en un emulador de Android, un dispositivo físico con Expo Go o un *development build*.
 
-### Other setup steps
+## Identidad visual
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Identidad cálida y juguetona, limpia y sin parecer app infantil:
 
-## Learn more
+- Petróleo `#0E4A56` como color principal
+- Crema cálido de fondo
+- Coral y amarillo sol como acentos
 
-To learn more about developing your project with Expo, look at the following resources:
+---
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Un proyecto de **VEKTOR**.
