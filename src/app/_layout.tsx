@@ -50,8 +50,7 @@ export default function Layout() {
   const [loaded, error] = useFonts({
     Fraunces: Fraunces_700Bold, Jakarta: PlusJakartaSans_500Medium, JakartaBold: PlusJakartaSans_700Bold,
   });
-  if (!loaded && !error) return null;
   return <View style={{ flex: 1, backgroundColor: '#E8EDE6' }}>
-    <MotionProvider><HobiProvider><Navigation /></HobiProvider></MotionProvider>
+    <MotionProvider><HobiProvider>{(loaded || error) && <Navigation />}</HobiProvider></MotionProvider>
   </View>;
 }

@@ -28,18 +28,30 @@ export function monday(day: string) {
   return shiftDay(day, -((new Date(day + 'T12:00:00').getDay() + 6) % 7));
 }
 
+// Interpret the local YYYY-MM-DD label as a calendar day, independent of DST.
+function dayNumber(day: string) {
+  return Date.parse(day) / 86_400_000;
+}
+
+// Use the Monday of the current week as the origin.
+function weekNumber(day: number, monday: number) {
+  return Math.floor((day - monday) / 7);
+}
+
 // Count completed days only. A missed day can bridge a gap once per calendar week.
 export function progress(entries: Pick<Entry, 'day'>[], today: string) {
   const done = new Set(entries.map(e => e.day));
   const week = monday(today);
   let streak = 0;
-  let previous = '';
-  let forgiven = '';
+  const weekStart = dayNumber(week);
+  let previous: number | undefined;
+  let forgiven: number | undefined;
   // Include today as a boundary. It cannot be missed before midnight.
   for (const day of [...done].filter(d => d < today).sort().concat(today)) {
-    if (previous) {
-      for (let missing = shiftDay(previous, 1); missing < day; missing = shiftDay(missing, 1)) {
-        const bucket = monday(missing);
+    const current = dayNumber(day);
+    if (previous !== undefined) {
+      for (let missing = previous + 1; missing < current; missing++) {
+        const bucket = weekNumber(missing, weekStart);
         if (forgiven === bucket) {
           streak = 0;
           break;
@@ -48,10 +60,10 @@ export function progress(entries: Pick<Entry, 'day'>[], today: string) {
       }
     }
     if (done.has(day)) streak++;
-    previous = day;
+    previous = current;
   }
   return {
-    streak, available: forgiven !== week,
+    streak, available: forgiven !== 0,
     days: Array.from({ length: 7 }, (_, i) => {
       const day = shiftDay(week, i);
       return { day, done: done.has(day), today: day === today };

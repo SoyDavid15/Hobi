@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useEffectEvent, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
 import { requestChallenge } from './challenges';
@@ -32,7 +32,8 @@ function useProfile() {
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
   const assignment = profile.assignment?.day === day ? profile.assignment : undefined;
-  const entry = profile.entries.find(e => e.day === day);
+  const entry = useMemo(() => profile.entries.find(e => e.day === day), [profile.entries, day]);
+  const stats = useMemo(() => progress(profile.entries, day), [profile.entries, day]);
 
   useEffect(() => {
     if (ready) return;
@@ -69,20 +70,21 @@ function useProfile() {
   const receive = useEffectEvent((challenge: Challenge) => {
     void update({ assignment: { day, challenge, swapped: false } });
   });
+  const { interests, signedIn, entries, assignment: lastAssignment } = profile;
   useEffect(() => {
-    if (assignment || error || !profile.signedIn || profile.interests.length < 3) return;
+    if (assignment || error || !signedIn || interests.length < 3) return;
     let cancelled = false;
     requestChallenge({
-      day, interests: profile.interests,
-      recent: [...(profile.assignment ? [profile.assignment.challenge.id] : []),
-        ...profile.entries.map(e => e.challenge.id)],
+      day, interests,
+      recent: [...(lastAssignment ? [lastAssignment.challenge.id] : []),
+        ...entries.map(e => e.challenge.id)],
     }).then(challenge => {
       if (!cancelled) receive(challenge);
     }).catch(() => {
       if (!cancelled) setError('No pudimos cargar el reto.');
     });
     return () => { cancelled = true; };
-  }, [day, profile, assignment, error, retry]);
+  }, [day, interests, signedIn, entries, lastAssignment, assignment, error, retry]);
 
   async function swap() {
     if (busy || entry || !assignment || assignment.swapped || day !== localDay()) return;
@@ -108,7 +110,7 @@ function useProfile() {
 
   return {
     profile, ready, update, day, assignment, entry, busy, finish,
-    swap, stats: progress(profile.entries, day),
+    swap, stats,
     error, dismiss: () => { setError(''); setRetry(i => i + 1); },
   };
 }
