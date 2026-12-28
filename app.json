@@ -32,8 +32,15 @@
         }
       ],
       "@react-native-community/datetimepicker",
-      ["expo-camera", { "recordAudioAndroid": false, "microphonePermission": false }],
-      "expo-notifications"
+      [
+        "expo-camera",
+        {
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      "expo-notifications",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

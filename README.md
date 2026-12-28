@@ -55,3 +55,17 @@ Identidad cálida y juguetona, limpia y sin parecer app infantil:
 ---
 
 Un proyecto de **VEKTOR**.
+
+## Hobi conectado a Supabase + Azure (Android)
+
+1. Copia `.env.example` a `.env.local` (la URL del proyecto y la clave **publishable** son públicas). No agregues claves secretas, credenciales de PostgreSQL ni NVIDIA a este repositorio/Expo.
+2. Configura `EXPO_PUBLIC_HOBI_API_URL` con el origen HTTPS de tu Web App de Azure después de publicar el backend desde la rama `azure-supabase`.
+3. Supabase Auth admite correo y contraseña con confirmación obligatoria. Se ha configurado una contraseña mínima de 12 caracteres. La app usa PKCE y guarda la sesión en el almacenamiento cifrado de Android/iOS. El correo y la contraseña van directamente a Supabase mediante HTTPS; las contraseñas no se guardan en la app, el backend ni PostgreSQL de la aplicación.
+4. El enlace de confirmación tiene permitido `hobi://cuenta`. Pruébalo con una compilación nativa instalada; Expo Go puede no registrar ese esquema. Si abriste el enlace en otro dispositivo, regresa a Hobi e inicia sesión manualmente.
+5. Antes de abrir el registro a usuarios reales, configura el servidor SMTP de Supabase ([guía oficial](https://supabase.com/docs/guides/auth/auth-smtp)) y comprueba el envío de correos. El servicio de correo integrado de Supabase tiene restricciones de destinatarios y frecuencia. La protección contra contraseñas filtradas está disponible en planes de pago.
+6. En modo cloud los retos, preferencias, evidencias y progreso se leen del servidor o Supabase. Las fotos se guardan en un bucket privado y se muestran mediante URLs firmadas de una hora. No migra automáticamente datos del perfil de demostración.
+7. El modo de demostración local solo está disponible durante desarrollo cuando no se configuran credenciales públicas o se usa web; las compilaciones de producción sin configuración no simulan el acceso. La versión web de producción y CORS aún no están habilitados.
+
+Prueba manual: registra y confirma dos cuentas distintas; inicia sesión, selecciona pasatiempos, genera/completa un reto y sal de la cuenta. La segunda cuenta no debe ver los datos ni las fotos de la primera. Usa el despliegue Azure para probar la generación y un cambio diario. Comprueba también recuperación ante red lenta, teclado, movimiento reducido y cambio de día.
+
+Consulta [TESTING.md](TESTING.md) para resultados de pruebas y comprobaciones pendientes.

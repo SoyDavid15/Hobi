@@ -1,6 +1,7 @@
+import { Image } from 'expo-image';
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PopIn } from '@/hobi/motion';
 import { useHobi } from '@/hobi/store';
@@ -20,7 +21,7 @@ export default function Completed() {
       <T size={16} color={c.mist}>{entry.challenge.minutes} minutos para ti. Eso cuenta.</T>
     </View>
     <PopIn variant="photo" delay={80}>
-      <Image accessible accessibilityLabel={'Evidencia de ' + entry.challenge.title}
+      <Image cachePolicy="memory" accessible accessibilityLabel={'Evidencia de ' + entry.challenge.title}
         style={{ borderRadius: 28, width: '100%', aspectRatio: 1.48 }} source={{ uri: entry.photo }} />
       <PopIn variant="badge" delay={200} style={[s.tag, { position: 'absolute', left: 14, top: 14, maxWidth: '90%', backgroundColor: c.teal }]}>
         <T bold size={12} color={c.cream}>✓ Evidencia guardada</T>

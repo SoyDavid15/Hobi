@@ -10,7 +10,7 @@ import { Action, Back, Button, c, ErrorMessage, Page, s, T } from '@/hobi/ui';
 
 export default function Capture() {
   const avatar = useLocalSearchParams().avatar === '1';
-  const { update, finish, assignment, day, entry } = useHobi();
+  const { update, finish, assignment, day, entry, cloud } = useHobi();
   const [startDay] = useState(day);
   const [permission, request, refresh] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
@@ -37,7 +37,7 @@ export default function Capture() {
     if (busy || !photo) return;
     setBusy(true);
     try {
-      const uri = await persistPhoto(photo);
+      const uri = cloud ? photo : await persistPhoto(photo);
       if (avatar) {
         if (await update({ avatar: uri })) router.replace('/perfil');
       } else if (await finish(uri)) router.replace('/completado');
@@ -111,7 +111,7 @@ export default function Capture() {
     </View>
     {!!error && <ErrorMessage message={error} />}
     {!avatar && <View style={[s.card, { backgroundColor: c.peach }]}>
-      <T size={14}>Solo vale una foto tomada en el momento. Tu evidencia queda guardada en este dispositivo.</T>
+      <T size={14}>{cloud ? 'Tu evidencia se guarda en un álbum privado en la nube.' : 'Tu evidencia queda guardada en este dispositivo.'}</T>
     </View>}
     {photo ? <>
       <Button label={busy ? 'Guardando…' : avatar ? 'Guardar foto' : 'Completar reto'} disabled={busy} onPress={accept} />

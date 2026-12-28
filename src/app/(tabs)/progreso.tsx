@@ -1,6 +1,7 @@
+import { Image } from 'expo-image';
 import { ImagePlus } from 'lucide-react-native';
 import { useState } from 'react';
-import { FlatList, Image, Modal, Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatDay, Week } from '@/hobi/challenge-view';
 import type { Entry } from '@/hobi/daily';
@@ -70,7 +71,7 @@ export default function Progress() {
       renderItem={({ item }) => <Pressable accessibilityRole="button"
         accessibilityLabel={`Ver foto de ${item.challenge.title}, ${formatDay(item.day)}, ${item.day.slice(0, 4)}`}
         onPress={() => setSelected(item)} style={{ width: '32%', aspectRatio: 1, marginBottom: 7 }}>
-        <Image aria-hidden resizeMethod="resize" source={{ uri: item.photo }} style={{ flex: 1, borderRadius: 20 }} />
+        <Image cachePolicy="memory" aria-hidden recyclingKey={item.day} source={{ uri: item.photo }} style={{ flex: 1, borderRadius: 20 }} />
       </Pressable>}
     />
     <Modal visible={!!selected} transparent accessibilityLabel="Evidencia del reto"
@@ -81,8 +82,8 @@ export default function Progress() {
           <T accessibilityRole="header" serif size={26} color={c.paper}>{selected.challenge.title}</T>
           <T color={c.mist}>{formatDay(selected.day)}, {selected.day.slice(0, 4)}</T>
           <PopIn variant="photo" style={{ width: '100%', minHeight: 220, flexGrow: 1 }}>
-            <Image accessible accessibilityLabel={'Evidencia de ' + selected.challenge.title}
-              resizeMode="contain" source={{ uri: selected.photo }} style={{ flex: 1 }} />
+            <Image cachePolicy="memory" accessible accessibilityLabel={'Evidencia de ' + selected.challenge.title}
+              contentFit="contain" source={{ uri: selected.photo }} style={{ flex: 1 }} />
           </PopIn>
         </ScrollView>
         <Action label="Cerrar" accessibilityLabel="Cerrar foto" light onPress={() => setSelected(undefined)} />

@@ -1,15 +1,16 @@
+import { Image } from 'expo-image';
 import { Host, Switch } from '@expo/ui';
 import { router } from 'expo-router';
 import { Camera, LockKeyhole } from 'lucide-react-native';
 import { useState } from 'react';
-import { Image, Platform, Pressable, TextInput, View } from 'react-native';
+import { Platform, Pressable, TextInput, View } from 'react-native';
 import { schedule } from '@/hobi/alerts';
 import { useHobi, type Profile } from '@/hobi/store';
 import { Time } from '@/hobi/time';
 import { Action, Brand, c, ErrorMessage, Page, s, T } from '@/hobi/ui';
 
 export default function ProfileScreen() {
-  const { profile, stats, update } = useHobi();
+  const { profile, stats, update, cloud } = useHobi();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(profile.name);
   const [error, setError] = useState('');
@@ -36,7 +37,7 @@ export default function ProfileScreen() {
       <Pressable accessibilityLabel="Tomar foto de perfil" accessibilityRole="button"
         onPress={() => router.push({ pathname: '/evidencia', params: { avatar: '1' } })}
         style={[s.center, { backgroundColor: c.coral, width: 78, height: 78, borderRadius: 39 }]}>
-        {profile.avatar ? <Image aria-hidden source={{ uri: profile.avatar }} style={{ width: 78, height: 78, borderRadius: 39 }} /> :
+        {profile.avatar ? <Image cachePolicy="memory" aria-hidden source={{ uri: profile.avatar }} style={{ width: 78, height: 78, borderRadius: 39 }} /> :
           <T size={40} serif maxFontSizeMultiplier={1.35}>{profile.name[0].toUpperCase()}</T>}
         <View style={[s.center, { position: 'absolute', bottom: 0, right: 0, backgroundColor: c.sun, width: 28, height: 28, borderRadius: 14 }]}>
           <Camera aria-hidden color={c.ink} size={16} />
@@ -91,7 +92,7 @@ export default function ProfileScreen() {
       <View style={s.between}><T accessibilityRole="header" aria-level={2} bold size={16}>Tu cuenta</T>
         <Action label="Cerrar sesión" disabled={busy} onPress={() => settings({ signedIn: false, alerts: false })} />
       </View>
-      <T size={13}>Perfil de prueba en este dispositivo. Al salir, tus fotos y tu progreso se conservan.</T>
+      <T size={13}>{cloud ? 'Tus fotos y progreso se guardan en tu cuenta privada.' : 'Perfil de prueba en este dispositivo. Al salir, tus fotos y tu progreso se conservan.'}</T>
     </View>
   </Page>;
 }

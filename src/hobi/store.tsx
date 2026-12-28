@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Text, View } from 'react-native';
+import { useCloudProfile } from './cloud-profile';
+import { cloudConfigured } from './supabase';
 
 import { requestChallenge } from './challenges';
 import { type Challenge, type Entry, type Hobby, localDay, progress } from './daily';
@@ -111,15 +113,28 @@ function useProfile() {
   return {
     profile, ready, update, day, assignment, entry, busy, finish,
     swap, stats,
-    error, dismiss: () => { setError(''); setRetry(i => i + 1); },
+    cloud: false as const, error, dismiss: () => { setError(''); setRetry(i => i + 1); },
   };
 }
 
-const HobiContext = createContext<ReturnType<typeof useProfile> | null>(null);
+const HobiContext = createContext<ReturnType<typeof useProfile> | ReturnType<typeof useCloudProfile> | null>(null);
 
-export function HobiProvider({ children }: { children: ReactNode }) {
+function LocalProvider({ children }: { children: ReactNode }) {
   const value = useProfile();
   return <HobiContext.Provider value={value}>{children}</HobiContext.Provider>;
+}
+
+function CloudProvider({ children }: { children: ReactNode }) {
+  const value = useCloudProfile();
+  return <HobiContext.Provider value={value}>{children}</HobiContext.Provider>;
+}
+
+export function HobiProvider({ children }: { children: ReactNode }) {
+  if (cloudConfigured) return <CloudProvider>{children}</CloudProvider>;
+  if (__DEV__) return <LocalProvider>{children}</LocalProvider>;
+  return <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
+    <Text accessibilityRole="alert">Hobi aún no está configurado para esta plataforma.</Text>
+  </View>;
 }
 
 export function useHobi() {
