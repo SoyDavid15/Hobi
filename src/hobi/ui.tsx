@@ -1,7 +1,8 @@
+import { PrivatePhoto } from '@/hobi/private-photo';
 import { router } from 'expo-router';
 import { ArrowLeft, ArrowRight, BookOpen, Camera, ChefHat, Dumbbell, Music2, Pencil, Scissors, Sprout } from 'lucide-react-native';
 import { useEffect, type ReactNode } from 'react';
-import { AccessibilityInfo, Image, Pressable, StyleSheet, Text, View, type TextProps } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View, type TextProps } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { pageEntrance, ScalePressable, useMotionReduced } from './motion';
@@ -71,7 +72,7 @@ export function Avatar() {
   const { profile } = useHobi();
   return <Pressable accessibilityRole="button" accessibilityLabel="Abrir perfil" onPress={() => router.navigate('/perfil')}
     style={[s.circle, { backgroundColor: c.coral }]}>
-    {profile.avatar ? <Image aria-hidden source={{ uri: profile.avatar }} style={s.circle} /> :
+    {profile.avatar ? <PrivatePhoto aria-hidden path={profile.avatar} style={s.circle} /> :
       <T bold size={18} maxFontSizeMultiplier={1.6}>{profile.name.charAt(0).toUpperCase()}</T>}
   </Pressable>;
 }

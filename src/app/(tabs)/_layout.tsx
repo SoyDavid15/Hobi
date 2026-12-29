@@ -1,13 +1,13 @@
 import { Tabs } from 'expo-router';
-import { ChartNoAxesColumn, House, Target, UserRound } from 'lucide-react-native';
+import { ChartNoAxesColumn, House, UserRound, UsersRound } from 'lucide-react-native';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMotionReduced } from '@/hobi/motion';
 import { c, s } from '@/hobi/ui';
 
 const sections = [
-  ['index', 'Hoy', House], ['retos', 'Retos', Target],
-  ['progreso', 'Progreso', ChartNoAxesColumn], ['perfil', 'Perfil', UserRound],
+  ['index', 'Hoy', House],
+  ['amigos', 'Amigos', UsersRound], ['progreso', 'Progreso', ChartNoAxesColumn], ['perfil', 'Perfil', UserRound],
 ] as const;
 
 export default function Navigation() {
@@ -23,8 +23,9 @@ export default function Navigation() {
   }}>
     {sections.map(([name, title, Icon]) => <Tabs.Screen key={name} name={name} options={{
       title, tabBarIcon: ({ focused, color }) => <View style={[s.center, {
-        width: 62, height: 32, borderRadius: 22, backgroundColor: focused ? c.mist : 'transparent',
+        width: 55, height: 32, borderRadius: 22, backgroundColor: focused ? c.mist : 'transparent',
       }]}><Icon size={21} color={color} strokeWidth={focused ? 2.6 : 2} /></View>,
     }} />)}
+    <Tabs.Screen name="retos" options={{ href: null }} />
   </Tabs>;
 }

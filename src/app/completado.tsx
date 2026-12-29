@@ -1,13 +1,16 @@
-import { Redirect, router } from 'expo-router';
+import { PrivatePhoto } from '@/hobi/private-photo';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PopIn } from '@/hobi/motion';
 import { useHobi } from '@/hobi/store';
 import { Action, Brand, Button, c, Page, s, T } from '@/hobi/ui';
 
 export default function Completed() {
-  const { entry, profile, stats } = useHobi();
+  const { entry: today, profile, stats } = useHobi();
+  const { day } = useLocalSearchParams<{ day?: string }>();
+  const entry = day ? profile.entries.find(item => item.day === day) : today;
   if (!entry) return <Redirect href="/" />;
   return <Page dark>
     <StatusBar style="light" />
@@ -20,8 +23,8 @@ export default function Completed() {
       <T size={16} color={c.mist}>{entry.challenge.minutes} minutos para ti. Eso cuenta.</T>
     </View>
     <PopIn variant="photo" delay={80}>
-      <Image accessible accessibilityLabel={'Evidencia de ' + entry.challenge.title}
-        style={{ borderRadius: 28, width: '100%', aspectRatio: 1.48 }} source={{ uri: entry.photo }} />
+      <PrivatePhoto accessible accessibilityLabel={'Evidencia de ' + entry.challenge.title}
+        style={{ borderRadius: 28, width: '100%', aspectRatio: 1.48 }} path={entry.photo} />
       <PopIn variant="badge" delay={200} style={[s.tag, { position: 'absolute', left: 14, top: 14, maxWidth: '90%', backgroundColor: c.teal }]}>
         <T bold size={12} color={c.cream}>✓ Evidencia guardada</T>
       </PopIn>
@@ -36,6 +39,7 @@ export default function Completed() {
       </View>
     </PopIn>
     <Button label="Ver mi progreso" arrow={false} onPress={() => router.replace('/progreso')} />
+    <Action light label="Compartir con un grupo" onPress={() => router.replace('/amigos')} />
     <Action light label="Volver al inicio" onPress={() => router.replace('/')} />
   </Page>;
 }

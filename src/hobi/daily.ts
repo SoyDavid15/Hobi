@@ -12,10 +12,21 @@ export type Challenge = {
 };
 
 export type Entry = { day: string; challenge: Challenge; photo: string };
+export type Assignment = { day: string; challenge: Challenge; swapped: boolean; source?: 'ai' };
+
+// Older profiles may still have an unfinished sample. Completed photos always keep their original challenge.
+export function currentAssignment(day: string, saved?: Assignment, entry?: Entry): Assignment | undefined {
+  if (entry?.day === day) return { day, challenge: entry.challenge, swapped: saved?.day === day && saved.swapped };
+  if (saved?.day === day && saved.source === 'ai') return saved;
+}
 
 export function localDay(date = new Date()) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
     .map(n => String(n).padStart(2, '0')).join('-');
+}
+
+export function untilMidnight(now = new Date()) {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
 }
 
 export function shiftDay(day: string, offset: number) {

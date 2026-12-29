@@ -54,13 +54,26 @@ const pressTransition = {
   transitionTimingFunction: easeOut,
 };
 
+const wiggle = {
+  animationDuration: 340,
+  animationTimingFunction: 'ease-in-out' as const,
+  animationName: {
+    from: { transform: [{ translateX: 0 }] },
+    '23%': { transform: [{ translateX: -5 }] },
+    '48%': { transform: [{ translateX: 4 }] },
+    '73%': { transform: [{ translateX: -2 }] },
+    to: { transform: [{ translateX: 0 }] },
+  },
+};
+
 // Keep the hit area and keyboard focus ring fixed while the surface moves.
-export function ScalePressable({ children, surfaceStyle, ...props }: Omit<PressableProps, 'children'> & {
-  children: ReactNode; surfaceStyle: ViewProps['style'];
+export function ScalePressable({ children, surfaceStyle, bounceOnSelect, ...props }: Omit<PressableProps, 'children'> & {
+  children: ReactNode; surfaceStyle: ViewProps['style']; bounceOnSelect?: boolean;
 }) {
   const reduced = useMotionReduced();
   return <Pressable {...props}>
     {({ pressed }) => <Animated.View style={[surfaceStyle, !reduced && pressTransition,
+      !reduced && bounceOnSelect && wiggle,
       { transform: [{ scale: pressed && !reduced ? 0.97 : 1 }] },
       pressed && { opacity: 0.9 },
     ]}>{children}</Animated.View>}

@@ -5,17 +5,25 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { ActivityIndicator, Platform, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { HappyFace, LoadingBall } from '@/hobi/feedback';
 
 import '@/global.css';
+import { useAlertNavigation } from '@/hobi/alerts';
 import { MotionProvider, PopIn, useMotionReduced } from '@/hobi/motion';
 import { HobiProvider, useHobi } from '@/hobi/store';
-import { Action, c, ErrorMessage, s } from '@/hobi/ui';
+import { Action, c, ErrorMessage, s, T } from '@/hobi/ui';
 
 function Navigation() {
   const reduced = useMotionReduced();
-  const { profile, ready, error, dismiss, assignment } = useHobi();
-  const onboarded = profile.signedIn && profile.interests.length >= 3;
+  const { profile, ready, error, dismiss, assignment, celebration, setCelebration } = useHobi();
+  useEffect(() => {
+    if (!celebration) return;
+    const timer = setTimeout(() => setCelebration(''), 4200);
+    return () => clearTimeout(timer);
+  }, [celebration, setCelebration]);
+  const onboarded = profile.signedIn && !!profile.username && profile.interests.length >= 3;
+  useAlertNavigation(ready && onboarded);
   return <View style={[{ flex: 1, backgroundColor: c.cream }, Platform.OS === 'web' && {
     width: '100%', maxWidth: 460, alignSelf: 'center', boxShadow: '0 0 65px #15344119',
   }]}>
@@ -35,7 +43,16 @@ function Navigation() {
       <Stack.Protected guard={profile.signedIn}>
         <Stack.Screen name="pasatiempos" options={{ animation: reduced ? 'fade' : 'slide_from_right' }} />
       </Stack.Protected>
-    </Stack> : <ActivityIndicator accessible accessibilityLabel="Cargando perfil" style={{ flex: 1 }} color={c.teal} />}
+    </Stack> : <View style={[s.center, { flex: 1 }]}><LoadingBall label="Cargando tu perfil…" /></View>}
+    {!!celebration && <PopIn key={celebration} style={[s.card, s.row, s.shadow, {
+      position: 'absolute', bottom: 42, left: 14, right: 14, backgroundColor: c.teal, padding: 12,
+    }]}>
+      <HappyFace />
+      <View style={{ flex: 1, alignItems: 'flex-start' }}>
+        <T accessibilityRole="alert" accessibilityLiveRegion="polite" serif size={23} color={c.cream}>¡Reto completado!</T>
+        <Action light label="Cerrar" accessibilityLabel="Cerrar celebración" onPress={() => setCelebration('')} />
+      </View>
+    </PopIn>}
     {!!error && <PopIn style={[s.card, { paddingBottom: 32, backgroundColor: c.peach }]}>
       <ErrorMessage message={error} />
       <Action label={!ready || (onboarded && !assignment) ? 'Reintentar' : 'Cerrar'} onPress={dismiss} />
@@ -51,6 +68,8 @@ export default function Layout() {
     Fraunces: Fraunces_700Bold, Jakarta: PlusJakartaSans_500Medium, JakartaBold: PlusJakartaSans_700Bold,
   });
   return <View style={{ flex: 1, backgroundColor: '#E8EDE6' }}>
-    <MotionProvider><HobiProvider>{(loaded || error) && <Navigation />}</HobiProvider></MotionProvider>
+    <MotionProvider><HobiProvider>{loaded || error ? <Navigation /> :
+      <View style={[s.center, { flex: 1, backgroundColor: c.cream }]}><LoadingBall label="Abriendo Hobi…" /></View>
+    }</HobiProvider></MotionProvider>
   </View>;
 }

@@ -32,8 +32,22 @@
         }
       ],
       "@react-native-community/datetimepicker",
-      ["expo-camera", { "recordAudioAndroid": false, "microphonePermission": false }],
-      "expo-notifications"
+      [
+        "expo-camera",
+        {
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Elige una foto para tu reto de Hobi.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-notifications",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

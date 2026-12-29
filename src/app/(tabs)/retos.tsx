@@ -6,7 +6,8 @@ import { useHobi } from '@/hobi/store';
 import { Avatar, Back, Button, c, Page, s, T } from '@/hobi/ui';
 
 export default function Detail() {
-  const { assignment, entry, busy } = useHobi();
+  const { assignment, entry, busy, pendingDays, day } = useHobi();
+  const pending = pendingDays.includes(day);
   return <Page tabs>
     <View style={s.between}>
       <Back />
@@ -25,11 +26,12 @@ export default function Detail() {
       <View style={[s.card, s.row, { backgroundColor: c.peach, borderColor: c.coral, borderWidth: 1 }]}>
         <Camera aria-hidden color={c.teal} size={27} />
         <View style={{ flex: 1, gap: 4 }}>
-          <T bold>{entry ? 'Evidencia guardada' : 'Evidencia obligatoria'}</T>
-          <T size={13}>{entry ? 'Ya completaste el reto de hoy.' : 'Al terminar, toma una foto para completar el reto y sumar a tu racha.'}</T>
+          <T bold>{entry ? 'Evidencia guardada' : pending ? 'Envío pendiente' : 'Tu foto del reto'}</T>
+          <T size={13}>{entry ? 'Ya completaste el reto de hoy.' : pending ? 'Volveremos a enviar tu foto automáticamente.' :
+            'Haz una foto o elige una de tu galería para completar el reto y sumar a tu racha.'}</T>
         </View>
       </View>
-      <Button label={entry ? 'Ver mi evidencia' : 'Empezar reto'} onPress={() => router.push(entry ? '/completado' : '/evidencia')} />
+      <Button label={entry ? 'Ver mi evidencia' : pending ? 'Ver envío' : 'Empezar reto'} onPress={() => router.push(entry ? '/completado' : '/evidencia')} />
       <Change />
     </>}
   </Page>;
