@@ -1,18 +1,26 @@
 import { Flame } from 'lucide-react-native';
 import { View } from 'react-native';
 import { ChallengeCard, Change, Week } from '@/hobi/challenge-view';
+import { Habitat } from '@/hobi/milo/habitat';
 import { useHobi } from '@/hobi/store';
 import { Avatar, Brand, c, Page, s, T } from '@/hobi/ui';
 
 export default function Today() {
-  const { profile, stats, entry } = useHobi();
+  const { stats } = useHobi();
   return <Page tabs>
-    <View style={{ position: 'absolute', top: -90, right: -74, height: 205, width: 185, borderRadius: 110, backgroundColor: c.peach }} />
-    <View style={s.between}><Brand /><Avatar /></View>
-    <View style={{ gap: 5 }}>
-      <T color={c.muted}>Hola, {profile.name.split(' ')[0]}</T>
-      <T accessibilityRole="header" serif size={38}>{entry ? 'Hoy ya hiciste\nalgo para ti.' : 'Respira. Hoy\ntoca crear.'}</T>
+    <View style={s.between}>
+      <Brand />
+      <View style={s.row}>
+        <View style={[s.row, { gap: 5, backgroundColor: c.peach, borderRadius: 24, paddingHorizontal: 12, paddingVertical: 8 }]}>
+          <Flame aria-hidden size={17} fill={c.coral} color="#D84E26" />
+          <T bold size={13}>{stats.streak} {stats.streak === 1 ? 'día' : 'días'}</T>
+        </View>
+        <Avatar />
+      </View>
     </View>
+    <Habitat />
+    <ChallengeCard />
+    <Change />
     <View style={[s.card, s.row, s.shadow, { padding: 16, gap: 11, flexWrap: 'wrap' }]}>
       <View style={[s.circle, { backgroundColor: c.peach }]}><Flame size={25} fill={c.coral} color={c.coral} /></View>
       <View style={{ flexGrow: 1, flexBasis: 122, gap: 3 }}>
@@ -21,7 +29,5 @@ export default function Today() {
       </View>
       <Week compact />
     </View>
-    <ChallengeCard />
-    <Change />
   </Page>;
 }

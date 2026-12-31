@@ -70,7 +70,7 @@ export function ChallengeCard({ detail = false }: { detail?: boolean }) {
       </View>)}
   </View>;
   return <>
-    <PopIn key={challenge.id} style={[!detail && s.shadow, { padding: 22, borderRadius: 31, backgroundColor: c.teal, overflow: 'hidden', gap: 17 }]}>
+    <PopIn key={challenge.id} style={[!detail && s.shadow, { padding: detail ? 22 : 18, borderRadius: 31, backgroundColor: c.teal, overflow: 'hidden', gap: detail ? 17 : 12 }]}>
       <View style={{ position: 'absolute', width: 140, height: 140, borderRadius: 70, backgroundColor: c.sun, top: -77, right: -49 }} />
       <View style={{ position: 'absolute', width: 80, height: 80, borderRadius: 40, backgroundColor: c.coral, top: -12, right: -38, opacity: 0.92 }} />
       <View style={{ position: 'absolute', width: 265, height: 220, borderRadius: 145, backgroundColor: c.blue, left: -112, bottom: -145 }} />
@@ -78,9 +78,9 @@ export function ChallengeCard({ detail = false }: { detail?: boolean }) {
         <Icon aria-hidden size={15} color={c.teal} />
         <T bold size={11} color={c.teal} style={{ letterSpacing: 1 }}>{challenge.hobby.toUpperCase()}</T>
       </View>
-      <View style={{ gap: 7, paddingTop: 6 }}>
+      <View style={{ gap: 7, paddingTop: detail ? 6 : 0 }}>
         {!detail && <T size={11} bold color={c.sun} style={{ letterSpacing: 1.8 }}>{entry ? 'RETO COMPLETADO' : 'RETO DEL DÍA'}</T>}
-        <T accessibilityRole="header" aria-level={detail ? 1 : 2} serif size={35} color={c.paper}>{challenge.title}</T>
+        <T accessibilityRole="header" aria-level={detail ? 1 : 2} serif size={detail ? 35 : 32} color={c.paper}>{challenge.title}</T>
       </View>
       <T color="#E0F0EB" size={15}>{challenge.description}</T>
       {!detail && <>
