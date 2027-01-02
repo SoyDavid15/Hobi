@@ -111,7 +111,7 @@ export function Habitat() {
     !pet.happy && pet.meters[pet.needs] < 65 ? controls[pet.needs].need :
     minutes ? `¿Creamos juntos? ${minutes} min, +3 estrellas.` : '¡Vamos a crear algo juntos!';
   const locked = (action: Care) => !memory || reaction?.kind === action;
-  return <View style={[s.shadow, { borderRadius: 30, backgroundColor: c.paper }]}>
+  return <View style={{ borderRadius: 32, backgroundColor: c.paper, borderColor: c.line, borderWidth: 2 }}>
     <View style={{ borderRadius: 30, overflow: 'hidden' }}>
       <View style={{ alignItems: 'center', paddingTop: 14, paddingBottom: 9, backgroundColor: c.mist }}>
         <View aria-hidden pointerEvents="none" style={StyleSheet.absoluteFill}><Andes /></View>
