@@ -4,7 +4,6 @@ import { Image, View } from 'react-native';
 
 import { Treat } from '@/hobi/milo/art';
 import { challengeStars } from '@/hobi/milo/care';
-import { Celebration } from '@/hobi/milo/habitat';
 import { PopIn } from '@/hobi/motion';
 import { useHobi } from '@/hobi/store';
 import { Action, Brand, Button, c, Page, s, T } from '@/hobi/ui';
@@ -21,7 +20,7 @@ export default function Completed() {
     <View style={{ gap: 10, flexGrow: 1, justifyContent: 'center' }}>
       <View style={s.between}>
         <T accessibilityRole="header" serif size={38} color={c.cream} style={{ flexGrow: 1, flexBasis: 182 }}>¡Lo hiciste,{'\n'}{profile.name.split(' ')[0]}!</T>
-        <Celebration completed={profile.entries.length} />
+        <PopIn variant="badge" delay={120} aria-hidden><Treat kind="star" size={62} /></PopIn>
       </View>
       <T size={16} color={c.mist}>{entry.challenge.minutes} minutos para ti. Eso cuenta.</T>
       <PopIn variant="badge" delay={200} style={[s.row, { gap: 5 }]}>

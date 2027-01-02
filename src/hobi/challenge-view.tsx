@@ -3,6 +3,7 @@ import { Check, Clock3, MapPin, RefreshCw, Signal } from 'lucide-react-native';
 import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { ChallengeCompanion } from './milo/habitat';
 import { PopIn } from './motion';
 import { useHobi } from './store';
 import { Action, Button, c, icons, s, T } from './ui';
@@ -61,6 +62,16 @@ export function ChallengeCard({ detail = false }: { detail?: boolean }) {
     color={c.blue} style={{ padding: 45 }} />;
   const { challenge } = assignment;
   const Icon = icons[challenge.hobby];
+  const heading = <View style={{ gap: detail ? 17 : 14 }}>
+    <View style={[s.row, s.tag, { gap: 7, backgroundColor: c.cream }]}>
+      <Icon aria-hidden size={15} color={c.teal} />
+      <T bold size={11} color={c.teal} style={{ letterSpacing: 1 }}>{challenge.hobby.toUpperCase()}</T>
+    </View>
+    <View style={{ gap: 7, paddingTop: detail ? 6 : 0 }}>
+      {!detail && <T size={11} bold color={c.sun} style={{ letterSpacing: 1.8 }}>{entry ? 'RETO COMPLETADO' : 'RETO DEL DÍA'}</T>}
+      <T accessibilityRole="header" aria-level={detail ? 1 : 2} serif size={detail ? 35 : 30} color={c.paper}>{challenge.title}</T>
+    </View>
+  </View>;
   const tags = <View style={[s.row, { gap: 7, flexWrap: 'wrap' }]}>
     {([[Clock3, challenge.minutes + ' min'], [Signal, 'Fácil'], [MapPin, challenge.place]] as const).map(([Symbol, text]) =>
       <View key={text} style={[s.row, s.center, { maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 8, gap: 5, borderRadius: 30,
@@ -71,17 +82,12 @@ export function ChallengeCard({ detail = false }: { detail?: boolean }) {
   </View>;
   return <>
     <PopIn key={challenge.id} style={[!detail && s.shadow, { padding: detail ? 22 : 18, borderRadius: 31, backgroundColor: c.teal, overflow: 'hidden', gap: detail ? 17 : 12 }]}>
-      <View style={{ position: 'absolute', width: 140, height: 140, borderRadius: 70, backgroundColor: c.sun, top: -77, right: -49 }} />
-      <View style={{ position: 'absolute', width: 80, height: 80, borderRadius: 40, backgroundColor: c.coral, top: -12, right: -38, opacity: 0.92 }} />
+      {detail && <>
+        <View style={{ position: 'absolute', width: 140, height: 140, borderRadius: 70, backgroundColor: c.sun, top: -77, right: -49 }} />
+        <View style={{ position: 'absolute', width: 80, height: 80, borderRadius: 40, backgroundColor: c.coral, top: -12, right: -38, opacity: 0.92 }} />
+      </>}
       <View style={{ position: 'absolute', width: 265, height: 220, borderRadius: 145, backgroundColor: c.blue, left: -112, bottom: -145 }} />
-      <View style={[s.row, s.tag, { gap: 7, backgroundColor: c.cream }]}>
-        <Icon aria-hidden size={15} color={c.teal} />
-        <T bold size={11} color={c.teal} style={{ letterSpacing: 1 }}>{challenge.hobby.toUpperCase()}</T>
-      </View>
-      <View style={{ gap: 7, paddingTop: detail ? 6 : 0 }}>
-        {!detail && <T size={11} bold color={c.sun} style={{ letterSpacing: 1.8 }}>{entry ? 'RETO COMPLETADO' : 'RETO DEL DÍA'}</T>}
-        <T accessibilityRole="header" aria-level={detail ? 1 : 2} serif size={detail ? 35 : 32} color={c.paper}>{challenge.title}</T>
-      </View>
+      {detail ? heading : <ChallengeCompanion>{heading}</ChallengeCompanion>}
       <T color="#E0F0EB" size={15}>{challenge.description}</T>
       {!detail && <>
         {tags}

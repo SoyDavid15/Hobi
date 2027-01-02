@@ -1,14 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsFocused } from 'expo-router';
 import { Check, ChevronDown, ChevronUp } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AppState, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { localDay } from '../daily';
 import { ScalePressable, useMotionReduced } from '../motion';
 import { useHobi } from '../store';
 import { c, s, T } from '../ui';
-import { Andes, Treat } from './art';
+import { Treat } from './art';
 import { Bear } from './bear';
 import { actions, careFor, challengeStars, companion, initial, levelSize, type Care, type Memory } from './care';
 
@@ -88,23 +88,29 @@ function useCare() {
   return { memory, now, reaction, visible, error, reload: () => setRetry(i => i + 1), care };
 }
 
-export function Celebration({ completed }: { completed: number }) {
-  const { memory, visible } = useCare();
-  const reduced = useMotionReduced();
-  const level = 1 + Math.floor(((memory?.stars ?? 0) + completed * challengeStars) / levelSize);
-  return <Bear active={visible && !reduced} size={110} level={level} reaction="star" />;
-}
-
-export function Habitat() {
-  const { width } = useWindowDimensions();
+export function ChallengeCompanion({ children }: { children: ReactNode }) {
+  const { width, fontScale } = useWindowDimensions();
+  // Reserve space for the heading first. At large text sizes the bear can wrap below it.
+  const headingWidth = Math.round(150 * fontScale);
+  const size = Math.max(100, Math.min(180, width - 80 - headingWidth));
+  const [open, setOpen] = useState(false);
+  const [details, setDetails] = useState(false);
+  const [celebrated, setCelebrated] = useState('');
   const { profile, entry, assignment, day } = useHobi();
   const { memory, now, reaction, visible, error, reload, care } = useCare();
-  const [details, setDetails] = useState(false);
   const reduced = useMotionReduced();
   const pet = companion(memory ?? initial, now, profile.entries.length, !!entry);
   const name = profile.name.split(' ')[0];
   const first = !memory?.stars && !entry;
   const minutes = assignment?.challenge.minutes;
+  const celebrate = !!entry && visible && celebrated !== day;
+
+  useEffect(() => {
+    if (!celebrate) return;
+    const timer = setTimeout(() => setCelebrated(day), 1500);
+    return () => clearTimeout(timer);
+  }, [celebrate, day]);
+
   const message = reaction ? controls[reaction.kind].reply :
     pet.sleepy ? '¡Qué gusto verte! ' + controls[pet.needs].need :
     entry ? '¡Lo hicimos! Mañana, otro reto.' :
@@ -112,33 +118,32 @@ export function Habitat() {
     !pet.happy && pet.meters[pet.needs] < 65 ? controls[pet.needs].need :
     minutes ? `¿Creamos juntos? ${minutes} min, +3 estrellas.` : '¡Vamos a crear algo juntos!';
   const locked = (action: Care) => !memory || reaction?.kind === action;
-  return <View style={{ borderRadius: 32, backgroundColor: c.paper, borderColor: c.line, borderWidth: 2 }}>
-    <View style={{ borderRadius: 30, overflow: 'hidden' }}>
-      <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 6, backgroundColor: c.mist }}>
-        <View aria-hidden pointerEvents="none" style={StyleSheet.absoluteFill}><Andes /></View>
-        <View style={[s.row, { maxWidth: '91%', gap: 4, paddingVertical: 10, paddingHorizontal: 15,
-          borderRadius: 20, backgroundColor: c.paper, marginBottom: 6 }]}>
-          <View style={{ position: 'absolute', width: 16, height: 16, borderRadius: 4, bottom: -6,
-            left: '48%', backgroundColor: c.paper, transform: [{ rotate: '45deg' }] }} />
-          <T bold size={13} style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">{message}</T>
-          {reaction?.earned && <View style={[s.row, { gap: 1 }]}><T size={12} bold>+1</T><Treat kind="star" size={16} /></View>}
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Acariciar a Hobi, tu oso de anteojos"
-          disabled={locked('pet')} onPress={() => care('pet')}>
-          <Bear size={Math.min(194, Math.round(width * 0.5))} level={pet.level} active={visible && !reduced} happy={pet.happy}
-            sleepy={pet.sleepy} reaction={reaction?.kind} />
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Hobi, nivel ${pet.level}. Ver amistad`}
-          aria-expanded={details} onPress={() => setDetails(!details)}
-          style={{ position: 'absolute', bottom: 9, left: 10, paddingHorizontal: 10, paddingVertical: 6,
-            backgroundColor: c.paper, borderRadius: 16 }}>
-          <View style={[s.row, { gap: 2 }]}><T bold size={14} color={c.teal}>Hobi</T>
-            {details ? <ChevronUp size={13} color={c.teal} /> : <ChevronDown size={13} color={c.teal} />}
-          </View>
-          <View style={[s.row, { gap: 3 }]}><Treat kind="star" size={14} /><T bold size={11}>Nv. {pet.level}</T></View>
+  return <>
+    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+      <View style={{ flexGrow: 1, flexBasis: headingWidth, maxWidth: '100%' }}>{children}</View>
+      <Pressable accessibilityRole="button" aria-expanded={open}
+        accessibilityLabel={`Hobi, nivel ${pet.level}. ${open ? 'Ocultar' : 'Ver'} cuidados`}
+        accessibilityHint="Mantén pulsado para acariciar a Hobi"
+        onPress={() => setOpen(!open)} onLongPress={() => care('pet')}
+        style={{ marginRight: -12 }}>
+        <Bear size={size} level={pet.level} active={visible && !reduced} happy={pet.happy}
+          sleepy={pet.sleepy} reaction={reaction?.kind ?? (celebrate ? 'star' : undefined)} />
+      </Pressable>
+    </View>
+    {open && <View style={{ gap: 6, paddingVertical: 8, borderColor: '#FFFFFF38', borderTopWidth: 1, borderBottomWidth: 1 }}>
+      <View style={[s.row, { flexWrap: 'wrap', gap: 6 }]}>
+        <T bold size={13} color={c.paper} style={{ flexGrow: 1, flexBasis: 140 }} accessibilityLiveRegion="polite">
+          {message}{reaction?.earned ? ' +1 ★' : ''}
+        </T>
+        <Pressable accessibilityRole="button" aria-expanded={details}
+          accessibilityLabel={`Nivel ${pet.level}. ${pet.progress} de ${levelSize} estrellas. ${details ? 'Ocultar' : 'Ver'} amistad`}
+          onPress={() => setDetails(!details)} style={[s.row, { minHeight: 44, gap: 4 }]}>
+          <Treat kind="star" size={16} />
+          <T size={13} bold color={c.paper}>Nv. {pet.level}</T>
+          {details ? <ChevronUp size={15} color={c.paper} /> : <ChevronDown size={15} color={c.paper} />}
         </Pressable>
       </View>
-      <View style={{ paddingHorizontal: 10, paddingVertical: 9, flexDirection: 'row', gap: 4 }}>
+      <View style={{ flexDirection: 'row', gap: 4 }}>
         {actions.map(action => {
           const { label, color } = controls[action];
           const done = memory?.visits[action]?.day === day;
@@ -146,32 +151,32 @@ export function Habitat() {
           return <ScalePressable key={action} accessibilityRole="button"
             accessibilityLabel={`${label} a Hobi, ${value}%. ${done ? 'Estrella de hoy conseguida' : 'Gana una estrella'}`}
             onPress={() => care(action)} disabled={locked(action)} style={{ flex: 1 }}
-            surfaceStyle={[s.center, { gap: 4, paddingVertical: 5, borderRadius: 16 }]}>
+            surfaceStyle={[s.center, { gap: 4, paddingVertical: 5 }]}>
             <View aria-hidden>
-              <Treat kind={action} size={31} />
+              <Treat kind={action} size={28} />
               {done && <View style={[s.center, { position: 'absolute', right: -7, bottom: -1,
                 backgroundColor: c.teal, borderRadius: 9, width: 16, height: 16, borderWidth: 1.5, borderColor: c.paper }]}>
                 <Check size={10} strokeWidth={4} color="white" />
               </View>}
             </View>
-            <T size={12} bold style={{ textAlign: 'center' }}>{label}</T>
-            <View style={{ backgroundColor: '#F1EADD', width: '72%', height: 6, borderRadius: 5, marginTop: 2 }}>
+            <T size={12} bold color={c.paper} style={{ textAlign: 'center' }}>{label}</T>
+            <View style={{ backgroundColor: '#FFFFFF38', width: '72%', height: 6, borderRadius: 5, marginTop: 2 }}>
               <View style={{ width: `${value}%`, height: 6, borderRadius: 5, backgroundColor: color }} />
             </View>
           </ScalePressable>;
         })}
       </View>
-      {!!error && <Pressable disabled={!!memory} onPress={reload} style={{ padding: 14 }}>
-        <T accessibilityRole="alert" size={14}>{error}{!memory && ' Reintentar'}</T>
-      </Pressable>}
-      {details && <View style={{ padding: 17, gap: 8, backgroundColor: '#FFF0CC' }}>
+      {details && <View style={{ paddingVertical: 8, gap: 8 }}>
         <View style={s.between}>
-          <T bold>Tu amistad con Hobi</T>
-          <View style={[s.row, { gap: 4 }]}><Treat kind="star" size={18} /><T bold size={13}>{pet.progress}/{levelSize}</T></View>
+          <T bold color={c.paper}>Tu amistad con Hobi</T>
+          <View style={[s.row, { gap: 4 }]}><Treat kind="star" size={18} /><T bold size={13} color={c.paper}>{pet.progress}/{levelSize}</T></View>
         </View>
-        <T size={14}>Cada día, gana una estrella por cada cuidado distinto y {challengeStars} por completar tu reto. Con {levelSize} estrellas, Hobi sube de nivel y cambia de pañuelo.</T>
-        <T size={13} color={c.muted}>Las barras bajan con el tiempo. Puedes volver a llenarlas cuando quieras. Tu amistad siempre se conserva.</T>
+        <T size={14} color={c.paper}>Cada día, gana una estrella por cada cuidado distinto y {challengeStars} por completar tu reto. Con {levelSize} estrellas, Hobi sube de nivel y cambia de pañuelo.</T>
+        <T size={13} color={c.mist}>Las barras bajan con el tiempo. Puedes volver a llenarlas cuando quieras. Tu amistad siempre se conserva.</T>
       </View>}
-    </View>
-  </View>;
+    </View>}
+    {!!error && <Pressable disabled={!!memory} onPress={reload} style={{ paddingVertical: 12 }}>
+      <T accessibilityRole="alert" size={14} color={c.paper}>{error}{!memory && ' Reintentar'}</T>
+    </Pressable>}
+  </>;
 }

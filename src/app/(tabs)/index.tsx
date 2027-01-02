@@ -1,7 +1,6 @@
 import { Flame } from 'lucide-react-native';
 import { View } from 'react-native';
 import { ChallengeCard, Change, Week } from '@/hobi/challenge-view';
-import { Habitat } from '@/hobi/milo/habitat';
 import { useHobi } from '@/hobi/store';
 import { Avatar, Brand, c, Page, s, T } from '@/hobi/ui';
 
@@ -18,7 +17,6 @@ export default function Today() {
         <Avatar />
       </View>
     </View>
-    <Habitat />
     <ChallengeCard />
     <Change />
     <View style={[s.card, s.row, s.shadow, { padding: 16, gap: 11, flexWrap: 'wrap' }]}>
