@@ -12,6 +12,7 @@ import { Andes, Treat } from './art';
 import { Bear } from './bear';
 import { actions, careFor, challengeStars, companion, initial, levelSize, type Care, type Memory } from './care';
 
+// Keep the original key so the new name preserves existing care and friendship.
 const key = 'hobi.milo.v1';
 const controls = {
   feed: { label: 'Alimentar', color: '#F57447', need: '¿Me das una fresa?', reply: '¡Ñam! Me encantan las fresas.' },
@@ -54,7 +55,7 @@ function useCare() {
       setMemory(data);
       setError('');
     }).catch(() => {
-      if (!cancelled) setError('No se pudo abrir la ficha de Milo.');
+      if (!cancelled) setError('No se pudo abrir la ficha de Hobi.');
     });
     return () => { cancelled = true; };
   }, [retry]);
@@ -91,7 +92,7 @@ export function Celebration({ completed }: { completed: number }) {
   const { memory, visible } = useCare();
   const reduced = useMotionReduced();
   const level = 1 + Math.floor(((memory?.stars ?? 0) + completed * challengeStars) / levelSize);
-  return <Bear active={visible && !reduced} size={100} level={level} reaction="star" />;
+  return <Bear active={visible && !reduced} size={110} level={level} reaction="star" />;
 }
 
 export function Habitat() {
@@ -113,7 +114,7 @@ export function Habitat() {
   const locked = (action: Care) => !memory || reaction?.kind === action;
   return <View style={{ borderRadius: 32, backgroundColor: c.paper, borderColor: c.line, borderWidth: 2 }}>
     <View style={{ borderRadius: 30, overflow: 'hidden' }}>
-      <View style={{ alignItems: 'center', paddingTop: 14, paddingBottom: 9, backgroundColor: c.mist }}>
+      <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 6, backgroundColor: c.mist }}>
         <View aria-hidden pointerEvents="none" style={StyleSheet.absoluteFill}><Andes /></View>
         <View style={[s.row, { maxWidth: '91%', gap: 4, paddingVertical: 10, paddingHorizontal: 15,
           borderRadius: 20, backgroundColor: c.paper, marginBottom: 6 }]}>
@@ -122,16 +123,16 @@ export function Habitat() {
           <T bold size={13} style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">{message}</T>
           {reaction?.earned && <View style={[s.row, { gap: 1 }]}><T size={12} bold>+1</T><Treat kind="star" size={16} /></View>}
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Acariciar a Milo, tu oso de anteojos"
+        <Pressable accessibilityRole="button" accessibilityLabel="Acariciar a Hobi, tu oso de anteojos"
           disabled={locked('pet')} onPress={() => care('pet')}>
-          <Bear size={Math.min(177, Math.round(width * 0.46))} level={pet.level} active={visible && !reduced} happy={pet.happy}
+          <Bear size={Math.min(194, Math.round(width * 0.5))} level={pet.level} active={visible && !reduced} happy={pet.happy}
             sleepy={pet.sleepy} reaction={reaction?.kind} />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Milo, nivel ${pet.level}. Ver amistad`}
+        <Pressable accessibilityRole="button" accessibilityLabel={`Hobi, nivel ${pet.level}. Ver amistad`}
           aria-expanded={details} onPress={() => setDetails(!details)}
           style={{ position: 'absolute', bottom: 9, left: 10, paddingHorizontal: 10, paddingVertical: 6,
             backgroundColor: c.paper, borderRadius: 16 }}>
-          <View style={[s.row, { gap: 2 }]}><T bold size={14} color={c.teal}>Milo</T>
+          <View style={[s.row, { gap: 2 }]}><T bold size={14} color={c.teal}>Hobi</T>
             {details ? <ChevronUp size={13} color={c.teal} /> : <ChevronDown size={13} color={c.teal} />}
           </View>
           <View style={[s.row, { gap: 3 }]}><Treat kind="star" size={14} /><T bold size={11}>Nv. {pet.level}</T></View>
@@ -143,7 +144,7 @@ export function Habitat() {
           const done = memory?.visits[action]?.day === day;
           const value = pet.meters[action];
           return <ScalePressable key={action} accessibilityRole="button"
-            accessibilityLabel={`${label} a Milo, ${value}%. ${done ? 'Estrella de hoy conseguida' : 'Gana una estrella'}`}
+            accessibilityLabel={`${label} a Hobi, ${value}%. ${done ? 'Estrella de hoy conseguida' : 'Gana una estrella'}`}
             onPress={() => care(action)} disabled={locked(action)} style={{ flex: 1 }}
             surfaceStyle={[s.center, { gap: 4, paddingVertical: 5, borderRadius: 16 }]}>
             <View aria-hidden>
@@ -165,10 +166,10 @@ export function Habitat() {
       </Pressable>}
       {details && <View style={{ padding: 17, gap: 8, backgroundColor: '#FFF0CC' }}>
         <View style={s.between}>
-          <T bold>Tu amistad con Milo</T>
+          <T bold>Tu amistad con Hobi</T>
           <View style={[s.row, { gap: 4 }]}><Treat kind="star" size={18} /><T bold size={13}>{pet.progress}/{levelSize}</T></View>
         </View>
-        <T size={14}>Cada día, gana una estrella por cada cuidado distinto y {challengeStars} por completar tu reto. Con {levelSize} estrellas, Milo sube de nivel y cambia de pañuelo.</T>
+        <T size={14}>Cada día, gana una estrella por cada cuidado distinto y {challengeStars} por completar tu reto. Con {levelSize} estrellas, Hobi sube de nivel y cambia de pañuelo.</T>
         <T size={13} color={c.muted}>Las barras bajan con el tiempo. Puedes volver a llenarlas cuando quieras. Tu amistad siempre se conserva.</T>
       </View>}
     </View>

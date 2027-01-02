@@ -26,7 +26,7 @@ export default function Completed() {
       <T size={16} color={c.mist}>{entry.challenge.minutes} minutos para ti. Eso cuenta.</T>
       <PopIn variant="badge" delay={200} style={[s.row, { gap: 5 }]}>
         <Treat kind="star" size={22} />
-        <T bold size={14} color={c.sun}>+{challengeStars} estrellas de amistad con Milo</T>
+        <T bold size={14} color={c.sun}>+{challengeStars} estrellas de amistad con Hobi</T>
       </PopIn>
     </View>
     <PopIn variant="photo" delay={80}>
